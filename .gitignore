@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Data & large artifacts
+data/
+artifacts/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.part
+yolo11*.pt
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Misc
+.DS_Store
+Thumbs.db
+*.log
+.env
