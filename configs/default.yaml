@@ -1,0 +1,81 @@
+# DefectLab configuration. All paths are relative to the project root.
+project: DefectLab
+seed: 42
+
+data:
+  root: data/mvtec_ad
+  # Subset developed first; extend to all 15 MVTec AD categories when ready:
+  # bottle, cable, capsule, carpet, grid, hazelnut, leather, metal_nut, pill,
+  # screw, tile, toothbrush, transistor, wood, zipper
+  categories: [bottle, capsule, hazelnut, leather, metal_nut, screw]
+  source: huggingface
+  hf_repo: TheoM55/mvtec_anomaly_detection
+  download_workers: 12
+  split:
+    train: 0.6
+    val: 0.2
+    test: 0.2
+    seed: 42
+    good_train_ratio: 0.7
+
+runtime:
+  device: auto          # auto | cuda | cpu
+  num_workers: 4        # DataLoader workers for the supervised trainers (0 = load in main process)
+  artifacts_dir: artifacts
+  results_dir: results
+
+anomaly:
+  patchcore:
+    backbone: wide_resnet50_2
+    image_size: 256
+    layers: [layer2, layer3]
+    coreset_ratio: 0.1
+    max_patches: 60000
+    bank_fraction: 0.8
+    threshold_quantile: 0.99
+    topk_fraction: 0.01
+    gaussian_sigma: 4.0
+  autoencoder:
+    image_size: 256
+    base_channels: 32
+    epochs: 100          # bottleneck AE (no skip connections), cosine LR
+    batch_size: 16
+    lr: 0.001
+    ssim_weight: 0.6
+    calib_fraction: 0.15
+    threshold_quantile: 0.99
+    topk_fraction: 0.01
+    gaussian_sigma: 4.0
+  fusion:
+    patchcore_weight: 0.65
+
+segmentation:
+  # 384 px keeps the joint U-Net well inside 8 GB VRAM; >= 512 px needs batch <= 4 on small GPUs.
+  image_size: 384
+  base_channels: 32
+  epochs: 45
+  batch_size: 8
+  lr: 0.0003
+  weight_decay: 0.0001
+  bce_weight: 1.0
+  dice_weight: 1.0
+  pos_weight: 3.0
+  patience: 15
+  min_area_ratio: 0.0001
+
+detection:
+  model: yolo11s.pt
+  imgsz: 512
+  epochs: 80
+  batch: 16
+  workers: 2
+  patience: 30
+  conf: 0.25
+  iou: 0.6
+  min_component_area: 10
+
+inference:
+  detection_conf: 0.25
+  detection_high_conf: 0.5
+  seg_threshold: 0.5
+  heatmap_alpha: 0.45
